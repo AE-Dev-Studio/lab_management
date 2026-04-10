@@ -169,6 +169,17 @@ export function ReportStudio() {
     setColumns(next);
   }
 
+  function moveRow(index: number, direction: -1 | 1) {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= rows.length) {
+      return;
+    }
+
+    const next = [...rows];
+    [next[index], next[targetIndex]] = [next[targetIndex], next[index]];
+    setRows(next);
+  }
+
   function toggleSection(section: keyof typeof openSections) {
     setOpenSections((current) => ({
       ...current,
@@ -184,201 +195,219 @@ export function ReportStudio() {
             className="w-full xl:sticky xl:top-6 xl:shrink-0"
             style={{ maxWidth: editorWidth, flexBasis: `${editorWidth}px` }}
           >
-            <div className="space-y-5 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto xl:pr-2">
-              <ControlCard
-                icon={<TableProperties className="h-5 w-5" />}
-                title="Report format"
-                description="Columns, order, alignment, and widths."
-                open={openSections.format}
-                onToggle={() => toggleSection("format")}
-                action={
-                  <button
-                    type="button"
-                    onClick={handleAddColumn}
-                    className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700"
-                  >
-                    <ListPlus className="h-4 w-4" />
-                    Add column
-                  </button>
-                }
-              >
-                <div className="space-y-4">
-                  {columns.map((column, index) => (
-                    <div key={column.id} className="rounded-[20px] border border-slate-200 bg-white p-4">
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-slate-900">{column.label}</p>
-                          <p className="text-xs text-slate-500">Width weight: {column.width}</p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => moveColumn(index, -1)}
-                            className="rounded-full border border-slate-200 p-2 text-slate-500 transition hover:border-slate-300 hover:text-slate-900"
-                            aria-label={`Move ${column.label} up`}
-                          >
-                            <MoveUp className="h-4 w-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => moveColumn(index, 1)}
-                            className="rounded-full border border-slate-200 p-2 text-slate-500 transition hover:border-slate-300 hover:text-slate-900"
-                            aria-label={`Move ${column.label} down`}
-                          >
-                            <MoveDown className="h-4 w-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setColumns(columns.filter((item) => item.id !== column.id))}
-                            className="rounded-full border border-red-200 p-2 text-red-500 transition hover:border-red-300 hover:bg-red-50"
-                            aria-label={`Remove ${column.label}`}
-                          >
-                            <MinusCircle className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                        <TextField
-                          label="Label"
-                          value={column.label}
-                          onChange={(value) => setColumns(columns.map((item) => (item.id === column.id ? { ...item, label: value } : item)))}
-                        />
-                        <SelectField
-                          label="Maps to"
-                          value={column.field}
-                          options={BLOOD_ROW_FIELDS.map((field) => ({ value: field.value, label: field.label }))}
-                          onChange={(value) => setColumns(columns.map((item) => (item.id === column.id ? { ...item, field: value as BloodRowField } : item)))}
-                        />
-                        <SelectField
-                          label="Alignment"
-                          value={column.align}
-                          options={[
-                            { value: "left", label: "Left" },
-                            { value: "center", label: "Center" },
-                            { value: "right", label: "Right" },
-                          ]}
-                          onChange={(value) => setColumns(columns.map((item) => (item.id === column.id ? { ...item, align: value as CellAlignment } : item)))}
-                        />
-                        <label className="grid min-w-0 gap-2 text-sm font-medium text-slate-700">
-                          Width weight
-                          <input
-                            type="range"
-                            min={8}
-                            max={32}
-                            step={1}
-                            value={column.width}
-                            onChange={(event) => setColumns(columns.map((item) => (item.id === column.id ? { ...item, width: Number(event.target.value) } : item)))}
-                            className="w-full accent-blue-600"
-                          />
-                        </label>
-                        <label className="flex min-h-[52px] min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 md:col-span-2 xl:col-span-2">
-                          <input
-                            type="checkbox"
-                            checked={column.enabled}
-                            onChange={(event) => setColumns(columns.map((item) => (item.id === column.id ? { ...item, enabled: event.target.checked } : item)))}
-                            className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                          />
-                          Show this column in preview and PDF
-                        </label>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </ControlCard>
-
-              <ControlCard
-                icon={<ListPlus className="h-5 w-5" />}
-                title="Patient details"
-                description="Patient and specimen fields shown above the result table."
-                open={openSections.patient}
-                onToggle={() => toggleSection("patient")}
-              >
-                <div className="grid gap-4 md:grid-cols-2">
-                  <TextField label="Patient name" value={patient.patientName} onChange={(value) => setPatient({ ...patient, patientName: value })} />
-                  <TextField label="Patient ID" value={patient.patientId} onChange={(value) => setPatient({ ...patient, patientId: value })} />
-                  <TextField label="Age" value={patient.age} onChange={(value) => setPatient({ ...patient, age: value })} />
-                  <TextField label="Sex" value={patient.sex} onChange={(value) => setPatient({ ...patient, sex: value })} />
-                  <TextField label="Referred by" value={patient.referredBy} onChange={(value) => setPatient({ ...patient, referredBy: value })} />
-                  <TextField label="Sample type" value={patient.sampleType} onChange={(value) => setPatient({ ...patient, sampleType: value })} />
-                </div>
-              </ControlCard>
-
-              <ControlCard
-                icon={<FlaskConical className="h-5 w-5" />}
-                title="Test results"
-                description="Rows used in the blood test report."
-                open={openSections.results}
-                onToggle={() => toggleSection("results")}
-                action={
-                  <button
-                    type="button"
-                    onClick={handleAddRow}
-                    className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800"
-                  >
-                    <ListPlus className="h-4 w-4" />
-                    Add row
-                  </button>
-                }
-              >
-                <div className="space-y-4">
-                  {rows.map((row) => (
-                    <div key={row.id} className="rounded-[20px] border border-slate-200 bg-white p-4">
-                      <div className="mb-4 flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-slate-900">
-                            {row.parameter || "Untitled analyte"}
-                          </p>
-                          <p className="text-xs text-slate-500">Editable result row</p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setRows(rows.filter((item) => item.id !== row.id))}
-                          className="rounded-full border border-red-200 p-2 text-red-500 transition hover:border-red-300 hover:bg-red-50"
-                          aria-label={`Remove ${row.parameter || "row"}`}
-                        >
-                          <MinusCircle className="h-4 w-4" />
-                        </button>
-                      </div>
-
-                      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                        <TextField label="Test name" value={row.parameter} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, parameter: value } : item)))} />
-                        <TextField label="Result" value={row.result} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, result: value } : item)))} />
-                        <TextField label="Unit" value={row.unit} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, unit: value } : item)))} />
-                        <TextField label="Reference range" value={row.referenceRange} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, referenceRange: value } : item)))} />
-                        <SelectField
-                          label="Flag"
-                          value={row.flag}
-                          options={[
-                            { value: "Normal", label: "Normal" },
-                            { value: "High", label: "High" },
-                            { value: "Low", label: "Low" },
-                            { value: "Critical", label: "Critical" },
-                          ]}
-                          onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, flag: value } : item)))}
-                        />
-                        <TextField label="Method" value={row.method} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, method: value } : item)))} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </ControlCard>
-
-              <ControlCard
-                icon={<ListPlus className="h-5 w-5" />}
-                title="Remarks and sign-off"
-                description="Footer notes and approving doctor details."
-                open={openSections.signoff}
-                onToggle={() => toggleSection("signoff")}
-              >
-                <div className="grid gap-4">
-                  <TextAreaField label="Remarks" value={signatory.remarks} onChange={(value) => setSignatory({ ...signatory, remarks: value })} />
+            <div className="space-y-5 rounded-[32px] bg-white p-2 pb-6 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto xl:pr-2">
+                <ControlCard
+                  icon={<ListPlus className="h-5 w-5" />}
+                  title="Patient details"
+                  description="Patient and specimen fields shown above the result table."
+                  open={openSections.patient}
+                  onToggle={() => toggleSection("patient")}
+                >
                   <div className="grid gap-4 md:grid-cols-2">
-                    <TextField label="Reviewed by" value={signatory.reviewedBy} onChange={(value) => setSignatory({ ...signatory, reviewedBy: value })} />
-                    <TextField label="Designation" value={signatory.designation} onChange={(value) => setSignatory({ ...signatory, designation: value })} />
+                    <TextField label="Patient name" value={patient.patientName} onChange={(value) => setPatient({ ...patient, patientName: value })} />
+                    <TextField label="Patient ID" value={patient.patientId} onChange={(value) => setPatient({ ...patient, patientId: value })} />
+                    <TextField label="Age" value={patient.age} onChange={(value) => setPatient({ ...patient, age: value })} />
+                    <TextField label="Sex" value={patient.sex} onChange={(value) => setPatient({ ...patient, sex: value })} />
+                    <TextField label="Referred by" value={patient.referredBy} onChange={(value) => setPatient({ ...patient, referredBy: value })} />
+                    <TextField label="Sample type" value={patient.sampleType} onChange={(value) => setPatient({ ...patient, sampleType: value })} />
                   </div>
-                </div>
-              </ControlCard>
+                </ControlCard>
+
+                <ControlCard
+                  icon={<TableProperties className="h-5 w-5" />}
+                  title="Report format"
+                  description="Columns, order, alignment, and widths."
+                  open={openSections.format}
+                  onToggle={() => toggleSection("format")}
+                  action={
+                    <button
+                      type="button"
+                      onClick={handleAddColumn}
+                      className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700"
+                    >
+                      <ListPlus className="h-4 w-4" />
+                      Add column
+                    </button>
+                  }
+                >
+                  <div className="space-y-4">
+                    {columns.map((column, index) => (
+                      <div key={column.id} className="rounded-[20px] border border-slate-200 bg-white p-4">
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-slate-900">{column.label}</p>
+                            <p className="text-xs text-slate-500">Width weight: {column.width}</p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => moveColumn(index, -1)}
+                              className="rounded-full border border-slate-200 p-2 text-slate-500 transition hover:border-slate-300 hover:text-slate-900"
+                              aria-label={`Move ${column.label} up`}
+                            >
+                              <MoveUp className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => moveColumn(index, 1)}
+                              className="rounded-full border border-slate-200 p-2 text-slate-500 transition hover:border-slate-300 hover:text-slate-900"
+                              aria-label={`Move ${column.label} down`}
+                            >
+                              <MoveDown className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setColumns(columns.filter((item) => item.id !== column.id))}
+                              className="rounded-full border border-red-200 p-2 text-red-500 transition hover:border-red-300 hover:bg-red-50"
+                              aria-label={`Remove ${column.label}`}
+                            >
+                              <MinusCircle className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                          <TextField
+                            label="Label"
+                            value={column.label}
+                            onChange={(value) => setColumns(columns.map((item) => (item.id === column.id ? { ...item, label: value } : item)))}
+                          />
+                          <SelectField
+                            label="Maps to"
+                            value={column.field}
+                            options={BLOOD_ROW_FIELDS.map((field) => ({ value: field.value, label: field.label }))}
+                            onChange={(value) => setColumns(columns.map((item) => (item.id === column.id ? { ...item, field: value as BloodRowField } : item)))}
+                          />
+                          <SelectField
+                            label="Alignment"
+                            value={column.align}
+                            options={[
+                              { value: "left", label: "Left" },
+                              { value: "center", label: "Center" },
+                              { value: "right", label: "Right" },
+                            ]}
+                            onChange={(value) => setColumns(columns.map((item) => (item.id === column.id ? { ...item, align: value as CellAlignment } : item)))}
+                          />
+                          <label className="grid min-w-0 gap-2 text-sm font-medium text-slate-700">
+                            Width weight
+                            <input
+                              type="range"
+                              min={8}
+                              max={32}
+                              step={1}
+                              value={column.width}
+                              onChange={(event) => setColumns(columns.map((item) => (item.id === column.id ? { ...item, width: Number(event.target.value) } : item)))}
+                              className="w-full accent-blue-600"
+                            />
+                          </label>
+                          <label className="flex min-h-[52px] min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 md:col-span-2 xl:col-span-2">
+                            <input
+                              type="checkbox"
+                              checked={column.enabled}
+                              onChange={(event) => setColumns(columns.map((item) => (item.id === column.id ? { ...item, enabled: event.target.checked } : item)))}
+                              className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                            />
+                            Show this column in preview and PDF
+                          </label>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </ControlCard>
+
+                <ControlCard
+                  icon={<FlaskConical className="h-5 w-5" />}
+                  title="Test results"
+                  description="Rows used in the blood test report."
+                  open={openSections.results}
+                  onToggle={() => toggleSection("results")}
+                  action={
+                    <button
+                      type="button"
+                      onClick={handleAddRow}
+                      className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800"
+                    >
+                      <ListPlus className="h-4 w-4" />
+                      Add row
+                    </button>
+                  }
+                >
+                  <div className="space-y-4">
+                    {rows.map((row, index) => (
+                      <div key={row.id} className="rounded-[20px] border border-slate-200 bg-white p-4">
+                        <div className="mb-4 flex items-center justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-slate-900">
+                              {row.parameter || "Untitled analyte"}
+                            </p>
+                            <p className="text-xs text-slate-500">Editable result row</p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => moveRow(index, -1)}
+                              className="rounded-full border border-slate-200 p-2 text-slate-500 transition hover:border-slate-300 hover:text-slate-900"
+                              aria-label={`Move ${row.parameter || "row"} up`}
+                            >
+                              <MoveUp className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => moveRow(index, 1)}
+                              className="rounded-full border border-slate-200 p-2 text-slate-500 transition hover:border-slate-300 hover:text-slate-900"
+                              aria-label={`Move ${row.parameter || "row"} down`}
+                            >
+                              <MoveDown className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setRows(rows.filter((item) => item.id !== row.id))}
+                              className="rounded-full border border-red-200 p-2 text-red-500 transition hover:border-red-300 hover:bg-red-50"
+                              aria-label={`Remove ${row.parameter || "row"}`}
+                            >
+                              <MinusCircle className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                          <TextField label="Test name" value={row.parameter} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, parameter: value } : item)))} />
+                          <TextField label="Result" value={row.result} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, result: value } : item)))} />
+                          <TextField label="Unit" value={row.unit} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, unit: value } : item)))} />
+                          <TextField label="Reference range" value={row.referenceRange} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, referenceRange: value } : item)))} />
+                          <SelectField
+                            label="Flag"
+                            value={row.flag}
+                            options={[
+                              { value: "Normal", label: "Normal" },
+                              { value: "High", label: "High" },
+                              { value: "Low", label: "Low" },
+                              { value: "Critical", label: "Critical" },
+                            ]}
+                            onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, flag: value } : item)))}
+                          />
+                          <TextField label="Method" value={row.method} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, method: value } : item)))} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </ControlCard>
+
+                <ControlCard
+                  icon={<ListPlus className="h-5 w-5" />}
+                  title="Remarks and sign-off"
+                  description="Footer notes and approving doctor details."
+                  open={openSections.signoff}
+                  onToggle={() => toggleSection("signoff")}
+                >
+                  <div className="grid gap-4">
+                    <TextAreaField label="Remarks" value={signatory.remarks} onChange={(value) => setSignatory({ ...signatory, remarks: value })} />
+                    <div className="grid gap-4 md:grid-cols-2">
+                      <TextField label="Reviewed by" value={signatory.reviewedBy} onChange={(value) => setSignatory({ ...signatory, reviewedBy: value })} />
+                      <TextField label="Designation" value={signatory.designation} onChange={(value) => setSignatory({ ...signatory, designation: value })} />
+                    </div>
+                  </div>
+                </ControlCard>
             </div>
           </aside>
 
