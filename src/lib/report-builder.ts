@@ -79,6 +79,14 @@ export type ReportBuilderState = {
   signatory: SignatoryDetails;
 };
 
+export type ReportPageChunk = {
+  id: string;
+  rows: BloodTestRow[];
+  showSummary: boolean;
+  pageNumber: number;
+  totalPages: number;
+};
+
 const baseRows: BloodTestRow[] = [
   {
     id: "row-hb",
@@ -224,7 +232,7 @@ export function createDefaultStudioState(): ReportBuilderState {
     signatory: {
       remarks:
         "Interpretation should be correlated with clinical findings. Repeat fasting glucose in 6-8 weeks if clinically indicated.",
-      reviewedBy: "Dr. Amelia Warren",
+      reviewedBy: "Dr Noor Ul Ain",
       designation: "Consultant Pathologist",
     },
   };
@@ -244,4 +252,59 @@ export function buildColumnId() {
 
 export function buildRowId() {
   return `row-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+export function buildReportPages(rows: BloodTestRow[]): ReportPageChunk[] {
+  const summaryInlineLimit = 14;
+  const rowsPerDataPage = 20;
+
+  if (rows.length <= summaryInlineLimit) {
+    return [
+      {
+        id: "page-1",
+        rows,
+        showSummary: true,
+        pageNumber: 1,
+        totalPages: 1,
+      },
+    ];
+  }
+
+  let totalPages = 2;
+
+  while (rows.length > summaryInlineLimit + (totalPages - 1) * rowsPerDataPage) {
+    totalPages += 1;
+  }
+
+  const pages: Omit<ReportPageChunk, "pageNumber" | "totalPages">[] = [];
+  const summaryRowsCount = summaryInlineLimit;
+  const dataRowsCount = rows.length - summaryRowsCount;
+  const dataPageCount = totalPages - 1;
+  let cursor = 0;
+
+  for (let index = 0; index < dataPageCount; index += 1) {
+    const remainingRows = dataRowsCount - cursor;
+    const remainingPages = dataPageCount - index;
+    const pageSize = Math.min(rowsPerDataPage, Math.ceil(remainingRows / remainingPages));
+
+    pages.push({
+      id: `page-${pages.length + 1}`,
+      rows: rows.slice(cursor, cursor + pageSize),
+      showSummary: false,
+    });
+
+    cursor += pageSize;
+  }
+
+  pages.push({
+    id: `page-${pages.length + 1}`,
+    rows: rows.slice(cursor),
+    showSummary: true,
+  });
+
+  return pages.map((page, index) => ({
+    ...page,
+    pageNumber: index + 1,
+    totalPages: pages.length,
+  }));
 }

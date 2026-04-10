@@ -1,1 +1,1 @@
-export const reportLogoSrc = "/logo.jpeg";
+export const reportLogoSrc = "/bigger_logo.png";
