@@ -25,13 +25,20 @@ const styles = StyleSheet.create({
     fontFamily: "Helvetica",
     position: "relative",
   },
-  watermark: {
+  watermarkWrap: {
     position: "absolute",
-    width: 300,
-    height: 300,
-    top: 238,
-    left: 118,
-    opacity: 0.06,
+    top: 220,
+    left: 0,
+    right: 0,
+    height: 320,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  watermark: {
+    width: 380,
+    height: 190,
+    objectFit: "contain",
+    opacity: 0.045,
   },
   header: {
     flexDirection: "row",
@@ -299,7 +306,9 @@ export function BloodTestReportPdf({
     <Document title={`${report.patient.patientName} - ${report.report.title}`}>
       {pages.map((page) => (
         <Page key={page.id} size="A4" style={styles.page}>
-          <PdfImage src={logoSrc} style={styles.watermark} />
+          <View style={styles.watermarkWrap}>
+            <PdfImage src={logoSrc} style={styles.watermark} />
+          </View>
           <PdfHeader report={report} logoSrc={logoSrc} page={page} />
           <PdfPatientMeta report={report} />
           {page.rows.length > 0 ? <PdfTable report={report} page={page} columns={columns} /> : null}
