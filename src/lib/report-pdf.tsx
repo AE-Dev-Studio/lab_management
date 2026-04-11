@@ -179,10 +179,13 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     paddingHorizontal: 6,
     fontSize: 8,
+    lineHeight: 1.2,
     fontWeight: 700,
     color: "#ffffff",
     borderRightWidth: 1,
     borderRightColor: "#93c5fd",
+    maxLines: 1,
+    textOverflow: "ellipsis",
   },
   tableRow: {
     flexDirection: "row",
@@ -193,9 +196,12 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     paddingHorizontal: 6,
     fontSize: 8.2,
+    lineHeight: 1.2,
     color: "#0f172a",
     borderRightWidth: 1,
     borderRightColor: "#e2e8f0",
+    maxLines: 1,
+    textOverflow: "ellipsis",
   },
   alertCell: {
     color: "#b91c1c",
@@ -442,7 +448,7 @@ function PdfTable({
       {page.rows.map((row) => {
         const rowFlagged = isFlagged(row.flag);
         return (
-          <View key={row.id} style={styles.tableRow}>
+          <View key={row.id} wrap={false} style={styles.tableRow}>
             {columns.map((column, index) => {
               const value = row[column.field];
               const alertStyle =

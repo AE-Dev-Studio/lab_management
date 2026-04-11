@@ -24,10 +24,8 @@ import {
 
 import { ReportPreviewSheet } from "@/components/report-preview-sheet";
 import {
-  BLOOD_ROW_FIELDS,
   buildColumnId,
   buildRowId,
-  type BloodRowField,
   type CellAlignment,
   type ReportColumn,
 } from "@/lib/report-builder";
@@ -133,7 +131,7 @@ export function ReportStudio() {
     const nextIndex = columns.length + 1;
     const newColumn: ReportColumn = {
       id: buildColumnId(),
-      label: `Column ${nextIndex}`,
+      label: `COL${nextIndex}`,
       field: "parameter",
       width: 16,
       align: "left",
@@ -271,12 +269,6 @@ export function ReportStudio() {
                             label="Label"
                             value={column.label}
                             onChange={(value) => setColumns(columns.map((item) => (item.id === column.id ? { ...item, label: value } : item)))}
-                          />
-                          <SelectField
-                            label="Maps to"
-                            value={column.field}
-                            options={BLOOD_ROW_FIELDS.map((field) => ({ value: field.value, label: field.label }))}
-                            onChange={(value) => setColumns(columns.map((item) => (item.id === column.id ? { ...item, field: value as BloodRowField } : item)))}
                           />
                           <SelectField
                             label="Alignment"

@@ -172,8 +172,8 @@ function ReportPreviewPage({
           />
         </div>
 
-        <div className="mt-5 flex-1">
-            <div className="overflow-hidden border border-slate-300">
+        <div className="mt-5 min-h-0 flex-1">
+          <div className="overflow-hidden border border-slate-300">
             <div
               className="grid border-b border-slate-300"
               style={{
@@ -184,7 +184,7 @@ function ReportPreviewPage({
               {columns.map((column) => (
                 <div
                   key={column.id}
-                  className="border-r border-white/20 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white last:border-r-0"
+                  className="min-w-0 truncate border-r border-white/20 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white last:border-r-0"
                   style={{ textAlign: column.align }}
                 >
                   {column.label}
@@ -216,7 +216,7 @@ function ReportPreviewPage({
                       return (
                         <div
                           key={`${row.id}-${column.id}`}
-                          className={`px-3 py-2.5 ${emphasize ? "font-semibold text-red-700" : "text-slate-700"}`}
+                          className={`min-w-0 truncate whitespace-nowrap px-3 py-2.5 ${emphasize ? "font-semibold text-red-700" : "text-slate-700"}`}
                           style={{ textAlign: column.align }}
                         >
                           {value}

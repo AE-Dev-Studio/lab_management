@@ -147,7 +147,7 @@ const baseRows: BloodTestRow[] = [
 const baseColumns: ReportColumn[] = [
   {
     id: "col-parameter",
-    label: "Investigation",
+    label: "COL1",
     field: "parameter",
     width: 26,
     align: "left",
@@ -155,7 +155,7 @@ const baseColumns: ReportColumn[] = [
   },
   {
     id: "col-result",
-    label: "Result",
+    label: "COL2",
     field: "result",
     width: 14,
     align: "center",
@@ -163,7 +163,7 @@ const baseColumns: ReportColumn[] = [
   },
   {
     id: "col-unit",
-    label: "Unit",
+    label: "COL3",
     field: "unit",
     width: 14,
     align: "center",
@@ -171,7 +171,7 @@ const baseColumns: ReportColumn[] = [
   },
   {
     id: "col-reference",
-    label: "Reference Range",
+    label: "COL4",
     field: "referenceRange",
     width: 24,
     align: "center",
@@ -179,7 +179,7 @@ const baseColumns: ReportColumn[] = [
   },
   {
     id: "col-flag",
-    label: "Flag",
+    label: "COL5",
     field: "flag",
     width: 10,
     align: "center",
@@ -187,7 +187,7 @@ const baseColumns: ReportColumn[] = [
   },
   {
     id: "col-method",
-    label: "Method",
+    label: "COL6",
     field: "method",
     width: 12,
     align: "center",
@@ -255,8 +255,10 @@ export function buildRowId() {
 }
 
 export function buildReportPages(rows: BloodTestRow[]): ReportPageChunk[] {
-  const summaryInlineLimit = 14;
-  const rowsPerDataPage = 20;
+  // These caps are intentionally conservative so the preview and exported PDF
+  // stay in sync even when cells contain slightly longer values.
+  const summaryInlineLimit = 8;
+  const rowsPerDataPage = 14;
 
   if (rows.length <= summaryInlineLimit) {
     return [
@@ -270,37 +272,32 @@ export function buildReportPages(rows: BloodTestRow[]): ReportPageChunk[] {
     ];
   }
 
-  let totalPages = 2;
-
-  while (rows.length > summaryInlineLimit + (totalPages - 1) * rowsPerDataPage) {
-    totalPages += 1;
-  }
-
   const pages: Omit<ReportPageChunk, "pageNumber" | "totalPages">[] = [];
-  const summaryRowsCount = summaryInlineLimit;
-  const dataRowsCount = rows.length - summaryRowsCount;
-  const dataPageCount = totalPages - 1;
   let cursor = 0;
 
-  for (let index = 0; index < dataPageCount; index += 1) {
-    const remainingRows = dataRowsCount - cursor;
-    const remainingPages = dataPageCount - index;
-    const pageSize = Math.min(rowsPerDataPage, Math.ceil(remainingRows / remainingPages));
+  while (cursor < rows.length) {
+    const nextCursor = Math.min(cursor + rowsPerDataPage, rows.length);
 
     pages.push({
       id: `page-${pages.length + 1}`,
-      rows: rows.slice(cursor, cursor + pageSize),
+      rows: rows.slice(cursor, nextCursor),
       showSummary: false,
     });
 
-    cursor += pageSize;
+    cursor = nextCursor;
   }
 
-  pages.push({
-    id: `page-${pages.length + 1}`,
-    rows: rows.slice(cursor),
-    showSummary: true,
-  });
+  const lastPage = pages.at(-1);
+
+  if (lastPage && lastPage.rows.length <= summaryInlineLimit) {
+    lastPage.showSummary = true;
+  } else {
+    pages.push({
+      id: `page-${pages.length + 1}`,
+      rows: [],
+      showSummary: true,
+    });
+  }
 
   return pages.map((page, index) => ({
     ...page,
