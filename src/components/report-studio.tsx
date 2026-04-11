@@ -24,8 +24,10 @@ import {
 
 import { ReportPreviewSheet } from "@/components/report-preview-sheet";
 import {
+  BLOOD_ROW_FIELDS,
   buildColumnId,
   buildRowId,
+  type BloodRowField,
   type CellAlignment,
   type ReportColumn,
 } from "@/lib/report-builder";
@@ -183,6 +185,12 @@ export function ReportStudio() {
       ...current,
       [section]: !current[section],
     }));
+  }
+
+  function getRowFieldLabel(field: BloodRowField) {
+    const matchingColumn = columns.find((column) => column.field === field);
+
+    return matchingColumn?.label || BLOOD_ROW_FIELDS.find((item) => item.value === field)?.label || field;
   }
 
   return (
@@ -363,12 +371,12 @@ export function ReportStudio() {
                         </div>
 
                         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                          <TextField label="Test name" value={row.parameter} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, parameter: value } : item)))} />
-                          <TextField label="Result" value={row.result} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, result: value } : item)))} />
-                          <TextField label="Unit" value={row.unit} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, unit: value } : item)))} />
-                          <TextField label="Reference range" value={row.referenceRange} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, referenceRange: value } : item)))} />
+                          <TextField label={getRowFieldLabel("parameter")} value={row.parameter} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, parameter: value } : item)))} />
+                          <TextField label={getRowFieldLabel("result")} value={row.result} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, result: value } : item)))} />
+                          <TextField label={getRowFieldLabel("unit")} value={row.unit} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, unit: value } : item)))} />
+                          <TextField label={getRowFieldLabel("referenceRange")} value={row.referenceRange} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, referenceRange: value } : item)))} />
                           <SelectField
-                            label="Flag"
+                            label={getRowFieldLabel("flag")}
                             value={row.flag}
                             options={[
                               { value: "Normal", label: "Normal" },
@@ -378,7 +386,7 @@ export function ReportStudio() {
                             ]}
                             onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, flag: value } : item)))}
                           />
-                          <TextField label="Method" value={row.method} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, method: value } : item)))} />
+                          <TextField label={getRowFieldLabel("method")} value={row.method} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, method: value } : item)))} />
                         </div>
                       </div>
                     ))}

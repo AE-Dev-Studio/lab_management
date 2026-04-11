@@ -246,6 +246,10 @@ export function isFlagged(flag: string) {
   return /high|low|critical|alert|abnormal/i.test(flag);
 }
 
+export function shouldPinSummaryToBottom(page: ReportPageChunk) {
+  return page.showSummary;
+}
+
 export function buildColumnId() {
   return `col-${Math.random().toString(36).slice(2, 9)}`;
 }
@@ -257,7 +261,7 @@ export function buildRowId() {
 export function buildReportPages(rows: BloodTestRow[]): ReportPageChunk[] {
   // These caps are intentionally conservative so the preview and exported PDF
   // stay in sync even when cells contain slightly longer values.
-  const summaryInlineLimit = 8;
+  const summaryInlineLimit = 10;
   const rowsPerDataPage = 14;
 
   if (rows.length <= summaryInlineLimit) {

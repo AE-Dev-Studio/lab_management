@@ -11,6 +11,7 @@ import {
   buildReportPages,
   getEnabledColumns,
   isFlagged,
+  shouldPinSummaryToBottom,
   type ReportBuilderState,
   type ReportPageChunk,
 } from "@/lib/report-builder";
@@ -214,23 +215,36 @@ const styles = StyleSheet.create({
     padding: 10,
     marginTop: 8,
   },
-  signatureBottom: {
+  summaryPinned: {
     position: "absolute",
+    left: 28,
     right: 28,
-    bottom: 112,
-    width: 210,
+    bottom: 94,
+  },
+  summaryRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-end",
+  },
+  summaryNotes: {
+    flexGrow: 1,
+    flexBasis: 0,
+    paddingRight: 12,
+  },
+  summarySignature: {
+    width: 180,
     alignItems: "center",
   },
   sectionTitle: {
-    fontSize: 8.5,
+    fontSize: 8,
     fontWeight: 700,
     color: "#64748b",
     textTransform: "uppercase",
-    marginBottom: 6,
+    marginBottom: 4,
   },
   notesText: {
-    fontSize: 8.5,
-    lineHeight: 1.45,
+    fontSize: 7.8,
+    lineHeight: 1.35,
     color: "#334155",
   },
   footerRow: {
@@ -318,7 +332,15 @@ export function BloodTestReportPdf({
           <PdfHeader report={report} logoSrc={logoSrc} page={page} />
           <PdfPatientMeta report={report} />
           {page.rows.length > 0 ? <PdfTable report={report} page={page} columns={columns} /> : null}
-          {page.showSummary ? <PdfSummary report={report} /> : null}
+          {page.showSummary ? (
+            shouldPinSummaryToBottom(page) ? (
+              <View style={styles.summaryPinned}>
+                <PdfSummary report={report} />
+              </View>
+            ) : (
+              <PdfSummary report={report} />
+            )
+          ) : null}
           <PdfFooter report={report} logoSrc={logoSrc} page={page} />
         </Page>
       ))}
@@ -484,19 +506,19 @@ function PdfTable({
 
 function PdfSummary({ report }: { report: ReportBuilderState }) {
   return (
-    <>
-      <View style={styles.notesBox}>
-        <Text style={styles.sectionTitle}>Remarks</Text>
-        <Text style={styles.notesText}>{report.signatory.remarks}</Text>
-      </View>
-      <View style={styles.signatureBottom}>
-        <View style={styles.signatureBlock}>
+    <View style={styles.notesBox}>
+      <View style={styles.summaryRow}>
+        <View style={styles.summaryNotes}>
+          <Text style={styles.sectionTitle}>Remarks</Text>
+          <Text style={styles.notesText}>{report.signatory.remarks}</Text>
+        </View>
+        <View style={styles.summarySignature}>
           <View style={styles.signatureRule} />
           <Text style={styles.signatureName}>{report.signatory.reviewedBy}</Text>
           <Text style={styles.signatureRole}>{report.signatory.designation}</Text>
         </View>
       </View>
-    </>
+    </View>
   );
 }
 

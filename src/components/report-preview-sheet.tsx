@@ -7,6 +7,7 @@ import {
   buildReportPages,
   getEnabledColumns,
   isFlagged,
+  shouldPinSummaryToBottom,
   type ReportBuilderState,
   type ReportPageChunk,
 } from "@/lib/report-builder";
@@ -137,6 +138,8 @@ function ReportPreviewPage({
   logoSrc: string;
   columns: ReturnType<typeof getEnabledColumns>;
 }) {
+  const pinSummaryToBottom = shouldPinSummaryToBottom(page);
+
   return (
     <>
       <Image
@@ -230,28 +233,19 @@ function ReportPreviewPage({
           </div>
         </div>
 
-        {page.showSummary ? (
-          <div className="mt-2">
-            <div className="border border-slate-300 bg-white/55 px-4 py-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                Remarks
-              </p>
-              <p className="mt-2 text-[12px] leading-6 text-slate-600">{report.signatory.remarks}</p>
-            </div>
+        {page.showSummary && pinSummaryToBottom ? (
+          <div className="pointer-events-none absolute inset-x-0 bottom-[78px] z-20">
+            <PreviewSummaryPanel report={report} />
           </div>
-        ) : null}
+        ) : (
+          <>
+            {page.showSummary ? <PreviewSummaryPanel report={report} /> : null}
+          </>
+        )}
 
-        {page.showSummary ? (
-          <div className="mt-auto mb-4 flex justify-end">
-            <div className="w-full max-w-[250px] text-center">
-              <div className="mb-3 border-t border-slate-300" />
-              <p className="text-[13px] font-semibold text-slate-950">{report.signatory.reviewedBy}</p>
-              <p className="mt-1 text-[11px] text-slate-500">{report.signatory.designation}</p>
-            </div>
-          </div>
-        ) : null}
-
-        <ReportFooter report={report} logoSrc={logoSrc} page={page} />
+        <div className="mt-auto">
+          <ReportFooter report={report} logoSrc={logoSrc} page={page} />
+        </div>
       </div>
     </>
   );
@@ -347,6 +341,26 @@ function DetailPanel({
   );
 }
 
+function PreviewSummaryPanel({ report }: { report: ReportBuilderState }) {
+  return (
+    <div className="border border-slate-300 bg-white/70 px-4 py-3">
+      <div className="flex items-end justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+            Remarks
+          </p>
+          <p className="mt-1 text-[11px] leading-5 text-slate-600">{report.signatory.remarks}</p>
+        </div>
+        <div className="w-full max-w-[210px] shrink-0 text-center">
+          <div className="mb-2 border-t border-slate-300" />
+          <p className="text-[12px] font-semibold text-slate-950">{report.signatory.reviewedBy}</p>
+          <p className="mt-1 text-[10px] text-slate-500">{report.signatory.designation}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ReportFooter({
   report,
   logoSrc,
@@ -358,7 +372,7 @@ function ReportFooter({
 }) {
   return (
     <div
-      className="mt-auto border-t-2 pt-3"
+      className="border-t-2 pt-3"
       style={{ borderTopColor: SEPARATOR_COLOR }}
     >
       <div className="flex items-end justify-between gap-4">
