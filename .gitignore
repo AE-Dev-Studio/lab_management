@@ -12,17 +12,29 @@
 
 # testing
 /coverage
+*.lcov
 
 # next.js
 /.next/
 /out/
+.next/cache/
+.next/static/
 
 # production
 /build
+/dist
 
 # misc
 .DS_Store
 *.pem
+Thumbs.db
+
+# IDE / editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
 
 # debug
 npm-debug.log*
@@ -30,8 +42,13 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env files - NEVER commit these
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+.env.*.local
 
 # vercel
 .vercel
@@ -39,3 +56,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# build outputs
+*.log
+temp/
+tmp/

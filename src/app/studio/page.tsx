@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { ReportStudioEnhanced } from "@/components/studio/report-studio-enhanced";
@@ -8,7 +8,7 @@ import { PatientEntryModal } from "@/components/studio/patient-entry-modal";
 import { getTemplateById } from "@/lib/templates";
 import { verifyToken } from "@/lib/auth";
 
-export default function StudioPage() {
+function StudioContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const templateId = searchParams.get("template");
@@ -104,5 +104,17 @@ export default function StudioPage() {
         />
       )}
     </>
+  );
+}
+
+export default function StudioPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+      </div>
+    }>
+      <StudioContent />
+    </Suspense>
   );
 }
