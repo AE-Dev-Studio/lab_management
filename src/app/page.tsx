@@ -1,5 +1,5 @@
-import { ReportStudio } from "@/components/report-studio";
+import { redirect } from "next/navigation";
 
 export default function Home() {
-  return <ReportStudio />;
+  redirect("/dashboard");
 }

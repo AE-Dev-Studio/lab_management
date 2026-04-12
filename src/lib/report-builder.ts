@@ -79,6 +79,14 @@ export type ReportBuilderState = {
   signatory: SignatoryDetails;
 };
 
+export type ReportPageChunk = {
+  id: string;
+  rows: BloodTestRow[];
+  showSummary: boolean;
+  pageNumber: number;
+  totalPages: number;
+};
+
 const baseRows: BloodTestRow[] = [
   {
     id: "row-hb",
@@ -139,7 +147,7 @@ const baseRows: BloodTestRow[] = [
 const baseColumns: ReportColumn[] = [
   {
     id: "col-parameter",
-    label: "Investigation",
+    label: "COL1",
     field: "parameter",
     width: 26,
     align: "left",
@@ -147,7 +155,7 @@ const baseColumns: ReportColumn[] = [
   },
   {
     id: "col-result",
-    label: "Result",
+    label: "COL2",
     field: "result",
     width: 14,
     align: "center",
@@ -155,7 +163,7 @@ const baseColumns: ReportColumn[] = [
   },
   {
     id: "col-unit",
-    label: "Unit",
+    label: "COL3",
     field: "unit",
     width: 14,
     align: "center",
@@ -163,7 +171,7 @@ const baseColumns: ReportColumn[] = [
   },
   {
     id: "col-reference",
-    label: "Reference Range",
+    label: "COL4",
     field: "referenceRange",
     width: 24,
     align: "center",
@@ -171,7 +179,7 @@ const baseColumns: ReportColumn[] = [
   },
   {
     id: "col-flag",
-    label: "Flag",
+    label: "COL5",
     field: "flag",
     width: 10,
     align: "center",
@@ -179,7 +187,7 @@ const baseColumns: ReportColumn[] = [
   },
   {
     id: "col-method",
-    label: "Method",
+    label: "COL6",
     field: "method",
     width: 12,
     align: "center",
@@ -224,7 +232,7 @@ export function createDefaultStudioState(): ReportBuilderState {
     signatory: {
       remarks:
         "Interpretation should be correlated with clinical findings. Repeat fasting glucose in 6-8 weeks if clinically indicated.",
-      reviewedBy: "Dr. Amelia Warren",
+      reviewedBy: "Dr Noor Ul Ain",
       designation: "Consultant Pathologist",
     },
   };
@@ -238,10 +246,66 @@ export function isFlagged(flag: string) {
   return /high|low|critical|alert|abnormal/i.test(flag);
 }
 
+export function shouldPinSummaryToBottom(page: ReportPageChunk) {
+  return page.showSummary;
+}
+
 export function buildColumnId() {
   return `col-${Math.random().toString(36).slice(2, 9)}`;
 }
 
 export function buildRowId() {
   return `row-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+export function buildReportPages(rows: BloodTestRow[]): ReportPageChunk[] {
+  // These caps are intentionally conservative so the preview and exported PDF
+  // stay in sync even when cells contain slightly longer values.
+  const summaryInlineLimit = 10;
+  const rowsPerDataPage = 14;
+
+  if (rows.length <= summaryInlineLimit) {
+    return [
+      {
+        id: "page-1",
+        rows,
+        showSummary: true,
+        pageNumber: 1,
+        totalPages: 1,
+      },
+    ];
+  }
+
+  const pages: Omit<ReportPageChunk, "pageNumber" | "totalPages">[] = [];
+  let cursor = 0;
+
+  while (cursor < rows.length) {
+    const nextCursor = Math.min(cursor + rowsPerDataPage, rows.length);
+
+    pages.push({
+      id: `page-${pages.length + 1}`,
+      rows: rows.slice(cursor, nextCursor),
+      showSummary: false,
+    });
+
+    cursor = nextCursor;
+  }
+
+  const lastPage = pages.at(-1);
+
+  if (lastPage && lastPage.rows.length <= summaryInlineLimit) {
+    lastPage.showSummary = true;
+  } else {
+    pages.push({
+      id: `page-${pages.length + 1}`,
+      rows: [],
+      showSummary: true,
+    });
+  }
+
+  return pages.map((page, index) => ({
+    ...page,
+    pageNumber: index + 1,
+    totalPages: pages.length,
+  }));
 }
