@@ -14,11 +14,11 @@ import {
 
 const defaults = createDefaultStudioState();
 
-export const patientAtom = atomWithStorage<PatientDetails>("lab-patient", defaults.patient);
-export const columnsAtom = atomWithStorage<ReportColumn[]>("lab-columns", defaults.columns);
-export const rowsAtom = atomWithStorage<BloodTestRow[]>("lab-rows", defaults.rows);
+export const patientAtom = atomWithStorage<PatientDetails>("lab-patient-v2", defaults.patient);
+export const columnsAtom = atomWithStorage<ReportColumn[]>("lab-columns-v2", defaults.columns);
+export const rowsAtom = atomWithStorage<BloodTestRow[]>("lab-rows-v2", defaults.rows);
 export const signatoryAtom = atomWithStorage<SignatoryDetails>(
-  "lab-signatory",
+  "lab-signatory-v2",
   defaults.signatory,
 );
 
