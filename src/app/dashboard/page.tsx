@@ -13,76 +13,7 @@ export default function DashboardPage() {
   return (
     <DashboardLayout>
       <div className="mx-auto max-w-6xl space-y-8">
-        {/* Welcome Section */}
-        <div className="flex items-start justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-slate-900">
-              Welcome back
-            </h1>
-            <p className="mt-2 text-slate-500">
-              Manage your lab reports and templates from one place
-            </p>
-          </div>
-          <Link
-            href="/studio"
-            className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-6 py-3 text-sm font-medium text-white transition hover:bg-blue-700"
-          >
-            <Plus className="h-5 w-5" />
-            Create New Report
-          </Link>
-        </div>
 
-        {/* Lab Info Card */}
-        <div className="overflow-hidden rounded-[28px] bg-gradient-to-r from-blue-600 to-blue-700 p-8 text-white">
-          <div className="flex items-center gap-6">
-            <div className="relative h-20 w-20 overflow-hidden rounded-2xl bg-white p-2">
-              <Image
-                src="/logo-removebg-preview.png"
-                alt="Lab Logo"
-                fill
-                className="object-contain p-1"
-              />
-            </div>
-            <div>
-              <h2 className="text-2xl font-bold">Dr Noor Medical and Research Laboratory</h2>
-              <p className="mt-1 text-blue-100">
-                CLIA ID: 05D19824 | San Diego, California
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Stats Cards */}
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard
-            icon={<FileText className="h-5 w-5" />}
-            label="Total Templates"
-            value={predefinedTemplates.length.toString()}
-            trend="Available"
-            trendUp={true}
-          />
-          <StatCard
-            icon={<Clock className="h-5 w-5" />}
-            label="Recent Reports"
-            value="0"
-            trend="Last 7 days"
-            trendUp={null}
-          />
-          <StatCard
-            icon={<TrendingUp className="h-5 w-5" />}
-            label="Reports Generated"
-            value="0"
-            trend="This month"
-            trendUp={null}
-          />
-          <StatCard
-            icon={<FileText className="h-5 w-5" />}
-            label="Active Templates"
-            value={predefinedTemplates.length.toString()}
-            trend="All active"
-            trendUp={true}
-          />
-        </div>
 
         {/* Quick Actions */}
         <div className="grid gap-6 lg:grid-cols-3">

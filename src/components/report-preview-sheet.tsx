@@ -351,11 +351,6 @@ function PreviewSummaryPanel({ report }: { report: ReportBuilderState }) {
           </p>
           <p className="mt-1 text-[11px] leading-5 text-slate-600">{report.signatory.remarks}</p>
         </div>
-        <div className="w-full max-w-[210px] shrink-0 text-center">
-          <div className="mb-2 border-t border-slate-300" />
-          <p className="text-[12px] font-semibold text-slate-950">{report.signatory.reviewedBy}</p>
-          <p className="mt-1 text-[10px] text-slate-500">{report.signatory.designation}</p>
-        </div>
       </div>
     </div>
   );

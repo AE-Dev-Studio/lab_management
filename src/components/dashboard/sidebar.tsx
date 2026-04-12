@@ -35,9 +35,9 @@ export function Sidebar({ collapsed, onCollapse }: SidebarProps) {
     >
       <div className="flex h-full flex-col">
         {/* Logo Section */}
-        <div className="flex h-20 items-center justify-between border-b border-slate-100 px-4">
+        <div className="flex h-24 items-center justify-between border-b border-slate-100 px-4">
           <Link href="/dashboard" className="flex items-center gap-3 overflow-hidden">
-            <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl">
+            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl">
               <Image
                 src="/logo-removebg-preview.png"
                 alt="Lab Logo"
@@ -69,7 +69,7 @@ export function Sidebar({ collapsed, onCollapse }: SidebarProps) {
         {/* Create New Button */}
         <div className="p-4">
           <Link
-            href="/studio"
+            href="/dashboard/templates"
             className={`flex items-center gap-3 rounded-2xl bg-blue-600 px-4 py-3 text-white transition hover:bg-blue-700 ${
               collapsed ? "justify-center" : ""
             }`}

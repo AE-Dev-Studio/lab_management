@@ -512,11 +512,6 @@ function PdfSummary({ report }: { report: ReportBuilderState }) {
           <Text style={styles.sectionTitle}>Remarks</Text>
           <Text style={styles.notesText}>{report.signatory.remarks}</Text>
         </View>
-        <View style={styles.summarySignature}>
-          <View style={styles.signatureRule} />
-          <Text style={styles.signatureName}>{report.signatory.reviewedBy}</Text>
-          <Text style={styles.signatureRole}>{report.signatory.designation}</Text>
-        </View>
       </View>
     </View>
   );

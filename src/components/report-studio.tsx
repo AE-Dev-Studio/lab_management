@@ -58,7 +58,6 @@ export function ReportStudio() {
     format: true,
     patient: true,
     results: true,
-    signoff: true,
   });
   const layoutRef = useRef<HTMLDivElement | null>(null);
 
@@ -390,22 +389,6 @@ export function ReportStudio() {
                         </div>
                       </div>
                     ))}
-                  </div>
-                </ControlCard>
-
-                <ControlCard
-                  icon={<ListPlus className="h-5 w-5" />}
-                  title="Remarks and sign-off"
-                  description="Footer notes and approving doctor details."
-                  open={openSections.signoff}
-                  onToggle={() => toggleSection("signoff")}
-                >
-                  <div className="grid gap-4">
-                    <TextAreaField label="Remarks" value={signatory.remarks} onChange={(value) => setSignatory({ ...signatory, remarks: value })} />
-                    <div className="grid gap-4 md:grid-cols-2">
-                      <TextField label="Reviewed by" value={signatory.reviewedBy} onChange={(value) => setSignatory({ ...signatory, reviewedBy: value })} />
-                      <TextField label="Designation" value={signatory.designation} onChange={(value) => setSignatory({ ...signatory, designation: value })} />
-                    </div>
                   </div>
                 </ControlCard>
             </div>
