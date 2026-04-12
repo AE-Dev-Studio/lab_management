@@ -1,89 +1,108 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { ArrowLeft, Sparkles } from "lucide-react";
-import Link from "next/link";
-import { ReportStudio } from "@/components/report-studio";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Loader2 } from "lucide-react";
+import { ReportStudioEnhanced } from "@/components/studio/report-studio-enhanced";
+import { PatientEntryModal } from "@/components/studio/patient-entry-modal";
 import { getTemplateById } from "@/lib/templates";
-import { useSetAtom } from "jotai";
-import { rowsAtom } from "@/lib/report-atoms";
-import { buildRowId } from "@/lib/report-builder";
+import { verifyToken } from "@/lib/auth";
 
 export default function StudioPage() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const templateId = searchParams.get("template");
-  const setRows = useSetAtom(rowsAtom);
-  const [templateInfo, setTemplateInfo] = useState<{
-    name: string;
-    category: string;
+  
+  const [userId, setUserId] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [showPatientModal, setShowPatientModal] = useState(true);
+  const [patientData, setPatientData] = useState<{
+    patientId: string;
+    patientName: string;
+    age: string;
+    sex: string;
+    phone: string;
   } | null>(null);
+  const [templateName, setTemplateName] = useState("");
 
   useEffect(() => {
-    if (templateId) {
-      const template = getTemplateById(templateId);
-      if (template) {
-        setTemplateInfo({
-          name: template.name,
-          category: template.category,
-        });
+    const checkAuth = async () => {
+      const token = document.cookie
+        .split("; ")
+        .find((row) => row.startsWith("session_token="))
+        ?.split("=")[1];
 
-        // Load template data into the studio
-        const templateRows = template.defaultRows.map((row, index) => ({
-          id: buildRowId(),
-          parameter: row.parameter,
-          result: "",
-          unit: row.unit,
-          referenceRange: row.referenceRange,
-          flag: "Normal",
-          method: row.method,
-        }));
-
-        setRows(templateRows);
+      if (!token) {
+        router.push("/login");
+        return;
       }
-    }
-  }, [templateId, setRows]);
+
+      const user = await verifyToken(token);
+      if (!user) {
+        router.push("/login");
+        return;
+      }
+
+      setUserId(user.id);
+      
+      // Get template name
+      if (templateId) {
+        const template = getTemplateById(templateId);
+        if (template) {
+          setTemplateName(template.name);
+        }
+      }
+      
+      setIsLoading(false);
+    };
+
+    checkAuth();
+  }, [router, templateId]);
+
+  const handlePatientProceed = (data: {
+    patientId: string;
+    patientName: string;
+    age: string;
+    sex: string;
+    phone: string;
+  }) => {
+    setPatientData(data);
+    setShowPatientModal(false);
+  };
+
+  const handleCloseModal = () => {
+    router.push("/dashboard/templates");
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+      </div>
+    );
+  }
+
+  if (!userId) {
+    return null;
+  }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Studio Header */}
-      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white px-6 py-4">
-        <div className="mx-auto flex max-w-[1600px] items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link
-              href="/dashboard"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition hover:bg-slate-50"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </Link>
-            <div>
-              <h1 className="text-lg font-semibold text-slate-900">
-                Report Studio
-              </h1>
-              {templateInfo && (
-                <p className="flex items-center gap-2 text-sm text-slate-500">
-                  <Sparkles className="h-3.5 w-3.5 text-blue-500" />
-                  Using template: {templateInfo.name}
-                </p>
-              )}
-            </div>
-          </div>
+    <>
+      {/* Patient Entry Modal - Shows First */}
+      <PatientEntryModal
+        isOpen={showPatientModal}
+        onClose={handleCloseModal}
+        onProceed={handlePatientProceed}
+        templateName={templateName}
+      />
 
-          <div className="flex items-center gap-3">
-            <Link
-              href="/dashboard/templates"
-              className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-            >
-              Change Template
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      {/* Studio Content */}
-      <div className="p-6">
-        <ReportStudio />
-      </div>
-    </div>
+      {/* Report Studio - Shows After Patient Entry */}
+      {!showPatientModal && patientData && (
+        <ReportStudioEnhanced 
+          patientData={patientData}
+          templateId={templateId || ""}
+        />
+      )}
+    </>
   );
 }

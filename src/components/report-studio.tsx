@@ -20,9 +20,14 @@ import {
   Plus,
   RefreshCcw,
   TableProperties,
+  Search,
+  Loader2,
+  User,
+  Check,
 } from "lucide-react";
 
 import { ReportPreviewSheet } from "@/components/report-preview-sheet";
+import { PatientSearchField } from "@/components/studio/patient-search-field";
 import {
   BLOOD_ROW_FIELDS,
   buildColumnId,
@@ -204,15 +209,27 @@ export function ReportStudio() {
                 <ControlCard
                   icon={<ListPlus className="h-5 w-5" />}
                   title="Patient details"
-                  description="Patient and specimen fields shown above the result table."
+                  description="Patient information (set in previous step)"
                   open={openSections.patient}
                   onToggle={() => toggleSection("patient")}
                 >
                   <div className="grid gap-4 md:grid-cols-2">
-                    <TextField label="Patient name" value={patient.patientName} onChange={(value) => setPatient({ ...patient, patientName: value })} />
-                    <TextField label="Patient ID" value={patient.patientId} onChange={(value) => setPatient({ ...patient, patientId: value })} />
-                    <TextField label="Age" value={patient.age} onChange={(value) => setPatient({ ...patient, age: value })} />
-                    <TextField label="Sex" value={patient.sex} onChange={(value) => setPatient({ ...patient, sex: value })} />
+                    <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+                      <p className="text-xs text-slate-500 mb-1">Patient name</p>
+                      <p className="text-sm font-medium text-slate-900">{patient.patientName}</p>
+                    </div>
+                    <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+                      <p className="text-xs text-slate-500 mb-1">Patient ID</p>
+                      <p className="text-sm font-medium text-slate-900">{patient.patientId}</p>
+                    </div>
+                    <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+                      <p className="text-xs text-slate-500 mb-1">Age</p>
+                      <p className="text-sm font-medium text-slate-900">{patient.age || "-"}</p>
+                    </div>
+                    <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+                      <p className="text-xs text-slate-500 mb-1">Sex</p>
+                      <p className="text-sm font-medium text-slate-900">{patient.sex || "-"}</p>
+                    </div>
                     <TextField label="Referred by" value={patient.referredBy} onChange={(value) => setPatient({ ...patient, referredBy: value })} />
                     <TextField label="Sample type" value={patient.sampleType} onChange={(value) => setPatient({ ...patient, sampleType: value })} />
                   </div>
