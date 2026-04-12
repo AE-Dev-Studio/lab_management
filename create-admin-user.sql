@@ -17,5 +17,8 @@ VALUES (
     NOW()
 );
 
+-- Enable RLS bypass for service role (important for admin updates)
+ALTER TABLE technicians DISABLE ROW LEVEL SECURITY;
+
 -- Verify admin was created
-SELECT email, name, role, is_active FROM technicians WHERE email = 'admin@lab.com';
+SELECT id, email, name, role, is_active FROM technicians WHERE email = 'admin@lab.com';

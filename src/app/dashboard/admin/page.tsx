@@ -143,14 +143,6 @@ export default function AdminPage() {
     setSuccess("");
     setIsSubmitting(true);
 
-    // Debug: Log form values
-    console.log("Form values:", {
-      currentPassword: credentialsForm.currentPassword,
-      newEmail: credentialsForm.newEmail,
-      newPassword: credentialsForm.newPassword,
-      confirmPassword: credentialsForm.confirmPassword,
-    });
-
     // Validate
     if (!credentialsForm.currentPassword) {
       setError("Current password is required");
@@ -179,9 +171,8 @@ export default function AdminPage() {
 
     // Check if anything is being changed
     const trimmedEmail = credentialsForm.newEmail.trim();
-    const hasChanges = trimmedEmail || credentialsForm.newPassword;
-    
-    console.log("Has changes check:", { trimmedEmail, newPassword: credentialsForm.newPassword, hasChanges });
+    const passwordValue = credentialsForm.newPassword;
+    const hasChanges = Boolean(trimmedEmail) || Boolean(passwordValue);
     
     if (!hasChanges) {
       setError("Please enter a new email or new password");
@@ -189,12 +180,11 @@ export default function AdminPage() {
       return;
     }
 
-    console.log("Calling updateAdminCredentials with:", {
-      userId,
-      currentPassword: credentialsForm.currentPassword,
-      newEmail: trimmedEmail || undefined,
-      newPassword: credentialsForm.newPassword || undefined,
-    });
+    if (!userId) {
+      setError("User ID not found. Please refresh and try again.");
+      setIsSubmitting(false);
+      return;
+    }
 
     const result = await updateAdminCredentials(
       userId,
@@ -251,7 +241,17 @@ export default function AdminPage() {
           </div>
           <div className="flex items-center gap-3">
             <button
-              onClick={() => setShowCredentialsModal(true)}
+              onClick={() => {
+                // Reset form when opening modal
+                setCredentialsForm({
+                  currentPassword: "",
+                  newEmail: "",
+                  newPassword: "",
+                  confirmPassword: "",
+                });
+                setError("");
+                setShowCredentialsModal(true);
+              }}
               className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
             >
               <Key className="h-5 w-5" />
@@ -450,11 +450,15 @@ export default function AdminPage() {
                   </label>
                   <input
                     type="password"
+                    name="currentPassword"
                     value={credentialsForm.currentPassword}
-                    onChange={(e) => setCredentialsForm({ ...credentialsForm, currentPassword: e.target.value })}
+                    onChange={(e) =>
+                      setCredentialsForm({ ...credentialsForm, currentPassword: e.target.value })
+                    }
                     className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-100"
                     placeholder="Enter current password"
                     required
+                    autoComplete="current-password"
                   />
                 </div>
 
@@ -464,23 +468,31 @@ export default function AdminPage() {
                   </label>
                   <input
                     type="email"
+                    name="newEmail"
                     value={credentialsForm.newEmail}
-                    onChange={(e) => setCredentialsForm({ ...credentialsForm, newEmail: e.target.value })}
+                    onChange={(e) =>
+                      setCredentialsForm({ ...credentialsForm, newEmail: e.target.value })
+                    }
                     className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-100"
                     placeholder="Leave blank to keep current email"
+                    autoComplete="email"
                   />
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-2">
-                    New Password (optional)
+                    New Password
                   </label>
                   <input
                     type="password"
+                    name="newPassword"
                     value={credentialsForm.newPassword}
-                    onChange={(e) => setCredentialsForm({ ...credentialsForm, newPassword: e.target.value })}
+                    onChange={(e) =>
+                      setCredentialsForm({ ...credentialsForm, newPassword: e.target.value })
+                    }
                     className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-100"
-                    placeholder="Leave blank to keep current password"
+                    placeholder="Enter new password"
+                    autoComplete="new-password"
                   />
                 </div>
 
@@ -490,10 +502,14 @@ export default function AdminPage() {
                   </label>
                   <input
                     type="password"
+                    name="confirmPassword"
                     value={credentialsForm.confirmPassword}
-                    onChange={(e) => setCredentialsForm({ ...credentialsForm, confirmPassword: e.target.value })}
+                    onChange={(e) =>
+                      setCredentialsForm({ ...credentialsForm, confirmPassword: e.target.value })
+                    }
                     className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-100"
                     placeholder="Confirm new password"
+                    autoComplete="new-password"
                   />
                 </div>
 
