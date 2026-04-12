@@ -110,13 +110,6 @@ export async function updateAdminCredentials(
   newPassword?: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    console.log('updateAdminCredentials called with:', { 
-      adminId: adminId.substring(0, 8) + '...', 
-      currentPasswordLength: currentPassword.length,
-      newEmail: newEmail || 'undefined', 
-      newPassword: newPassword ? `${newPassword.length} chars` : 'undefined' 
-    });
-    
     // Get current admin data
     const { data: admin, error: fetchError } = await supabaseAdmin
       .from('technicians')
@@ -125,17 +118,11 @@ export async function updateAdminCredentials(
       .single();
 
     if (fetchError || !admin) {
-      console.error('Admin fetch error:', fetchError);
-      return { success: false, error: 'Admin not found' };
+      return { success: false, error: 'Admin not found. Your session may be outdated — please log out and log back in.' };
     }
 
-    console.log('Admin found:', { id: admin.id.substring(0, 8) + '...', email: admin.email, hasPasswordHash: !!admin.password_hash });
-
     // Verify current password
-    console.log('Verifying password...');
     const isValid = await bcrypt.compare(currentPassword, admin.password_hash);
-    console.log('Password valid:', isValid);
-    
     if (!isValid) {
       return { success: false, error: 'Current password is incorrect' };
     }
@@ -155,36 +142,30 @@ export async function updateAdminCredentials(
         return { success: false, error: 'Email already in use' };
       }
       updates.email = newEmail;
-      console.log('Adding email update:', newEmail);
     }
 
     if (newPassword) {
       const salt = await bcrypt.genSalt(10);
       updates.password_hash = await bcrypt.hash(newPassword, salt);
-      console.log('Adding password update (new hash generated)');
     }
-
-    console.log('Updates to apply:', Object.keys(updates));
 
     // If no updates, return success
     if (Object.keys(updates).length === 0) {
-      console.log('No updates to apply');
       return { success: true };
     }
 
     // Apply updates
-    console.log('Applying updates to database...');
     const { error: updateError } = await supabaseAdmin
       .from('technicians')
       .update(updates)
-      .eq('id', adminId);
+      .eq('id', adminId)
+      .select()
+      .single();
 
     if (updateError) {
-      console.error('Update error:', updateError);
-      throw updateError;
+      return { success: false, error: `Database update failed: ${updateError.message}` };
     }
 
-    console.log('Update successful');
     return { success: true };
   } catch (error: any) {
     console.error('Update admin credentials error:', error);
