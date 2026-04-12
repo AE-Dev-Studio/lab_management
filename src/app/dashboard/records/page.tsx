@@ -14,7 +14,7 @@ import {
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
-import { getReportsByTechnician } from "@/lib/reports";
+import { getReportsByTechnician, getAllReports } from "@/lib/reports";
 import { Report } from "@/lib/database.types";
 import { verifyToken } from "@/lib/auth";
 import { useRouter } from "next/navigation";
@@ -31,9 +31,10 @@ export default function RecordsPage() {
   const [dateFilter, setDateFilter] = useState("all");
   const [templateFilter, setTemplateFilter] = useState("all");
   const [userId, setUserId] = useState<string | null>(null);
+  const [userRole, setUserRole] = useState<string>("");
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  // Check auth and get user ID
+  // Check auth and get user info
   useEffect(() => {
     const checkAuth = async () => {
       const token = document.cookie
@@ -53,15 +54,14 @@ export default function RecordsPage() {
       }
 
       setUserId(user.id);
+      setUserRole(user.role);
     };
 
     checkAuth();
   }, [router]);
 
-  // Fetch reports
+  // Fetch reports - ALL users see ALL reports
   const fetchReports = useCallback(async () => {
-    if (!userId) return;
-
     setIsLoading(true);
     
     let startDate: string | undefined;
@@ -77,7 +77,8 @@ export default function RecordsPage() {
       startDate = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
     }
 
-    const result = await getReportsByTechnician(userId, {
+    // ALL users (admin and technicians) see ALL reports
+    const result = await getAllReports({
       search: searchQuery,
       templateType: templateFilter === "all" ? undefined : templateFilter,
       startDate,
@@ -92,7 +93,7 @@ export default function RecordsPage() {
     }
 
     setIsLoading(false);
-  }, [currentPage, dateFilter, searchQuery, templateFilter, userId]);
+  }, [currentPage, dateFilter, searchQuery, templateFilter]);
 
   useEffect(() => {
     fetchReports();

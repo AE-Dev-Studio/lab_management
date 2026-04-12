@@ -62,6 +62,60 @@ export async function getReportById(
   }
 }
 
+// Get ALL reports (for admin)
+export async function getAllReports(
+  options?: {
+    search?: string;
+    templateType?: string;
+    startDate?: string;
+    endDate?: string;
+    limit?: number;
+    offset?: number;
+  }
+): Promise<{ success: boolean; reports?: Report[]; count?: number; error?: string }> {
+  try {
+    let query = supabaseAdmin
+      .from('reports')
+      .select('*', { count: 'exact' });
+
+    // Apply filters
+    if (options?.search) {
+      query = query.or(
+        `patient_id.ilike.%${options.search}%,patient_name.ilike.%${options.search}%,template_type.ilike.%${options.search}%`
+      );
+    }
+
+    if (options?.templateType) {
+      query = query.eq('template_type', options.templateType);
+    }
+
+    if (options?.startDate) {
+      query = query.gte('created_at', options.startDate);
+    }
+
+    if (options?.endDate) {
+      query = query.lte('created_at', options.endDate);
+    }
+
+    // Apply pagination
+    query = query
+      .order('created_at', { ascending: false })
+      .range(
+        options?.offset || 0,
+        (options?.offset || 0) + (options?.limit || 50) - 1
+      );
+
+    const { data, error, count } = await query;
+
+    if (error) throw error;
+
+    return { success: true, reports: data || [], count: count || 0 };
+  } catch (error: any) {
+    console.error('Get all reports error:', error);
+    return { success: false, error: error.message };
+  }
+}
+
 // Get reports by technician
 export async function getReportsByTechnician(
   technicianId: string,

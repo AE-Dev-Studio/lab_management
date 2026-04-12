@@ -12,12 +12,13 @@ import {
   LogOut,
   User,
   Clock,
+  Shield,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
-const navItems = [
+const baseNavItems = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Templates", href: "/dashboard/templates", icon: FileText },
   { name: "Records", href: "/dashboard/records", icon: History },
@@ -35,6 +36,11 @@ export function Sidebar({ collapsed, onCollapse }: SidebarProps) {
   const [userRole, setUserRole] = useState<string>("");
   const [sessionExpiry, setSessionExpiry] = useState<Date | null>(null);
   const [timeRemaining, setTimeRemaining] = useState<string>("");
+
+  // Build nav items based on role
+  const navItems = userRole === "admin" 
+    ? [...baseNavItems, { name: "Admin", href: "/dashboard/admin", icon: Shield }]
+    : baseNavItems;
 
   useEffect(() => {
     // Get user info from localStorage

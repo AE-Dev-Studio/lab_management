@@ -6,7 +6,7 @@ import Link from "next/link";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { predefinedTemplates } from "@/lib/templates";
 import { TemplateCard } from "@/components/dashboard/template-card";
-import { getRecentReports } from "@/lib/reports";
+import { getAllReports } from "@/lib/reports";
 import { Report } from "@/lib/database.types";
 import { verifyToken } from "@/lib/auth";
 import { useRouter } from "next/navigation";
@@ -35,7 +35,8 @@ export default function DashboardPage() {
         return;
       }
 
-      const result = await getRecentReports(user.id, 5);
+      // Get recent reports from ALL users
+      const result = await getAllReports({ limit: 5 });
       if (result.success && result.reports) {
         setRecentReports(result.reports);
       }

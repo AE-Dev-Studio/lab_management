@@ -1,8 +1,8 @@
 export const BLOOD_ROW_FIELDS = [
-  { value: "parameter", label: "Test name" },
+  { value: "parameter", label: "Test Name" },
   { value: "result", label: "Result" },
   { value: "unit", label: "Unit" },
-  { value: "referenceRange", label: "Reference range" },
+  { value: "referenceRange", label: "Bio. Ref. Interval" },
   { value: "flag", label: "Flag" },
   { value: "method", label: "Method" },
 ] as const;
@@ -147,7 +147,7 @@ const baseRows: BloodTestRow[] = [
 const baseColumns: ReportColumn[] = [
   {
     id: "col-parameter",
-    label: "COL1",
+    label: "Test Name",
     field: "parameter",
     width: 26,
     align: "left",
@@ -155,7 +155,7 @@ const baseColumns: ReportColumn[] = [
   },
   {
     id: "col-result",
-    label: "COL2",
+    label: "Result",
     field: "result",
     width: 14,
     align: "center",
@@ -163,7 +163,7 @@ const baseColumns: ReportColumn[] = [
   },
   {
     id: "col-unit",
-    label: "COL3",
+    label: "Unit",
     field: "unit",
     width: 14,
     align: "center",
@@ -171,7 +171,7 @@ const baseColumns: ReportColumn[] = [
   },
   {
     id: "col-reference",
-    label: "COL4",
+    label: "Bio. Ref. Interval",
     field: "referenceRange",
     width: 24,
     align: "center",
@@ -179,7 +179,7 @@ const baseColumns: ReportColumn[] = [
   },
   {
     id: "col-flag",
-    label: "COL5",
+    label: "Flag",
     field: "flag",
     width: 10,
     align: "center",
@@ -187,7 +187,7 @@ const baseColumns: ReportColumn[] = [
   },
   {
     id: "col-method",
-    label: "COL6",
+    label: "Method",
     field: "method",
     width: 12,
     align: "center",

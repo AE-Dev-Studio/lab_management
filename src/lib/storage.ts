@@ -8,10 +8,7 @@ export async function uploadPDF(
   fileBlob: Blob
 ): Promise<{ success: boolean; path?: string; url?: string; error?: string }> {
   try {
-    console.log("Starting PDF upload with bypass key...");
-    console.log("Bucket:", REPORTS_BUCKET);
-    console.log("File:", fileName);
-    console.log("Size:", fileBlob.size);
+
 
     // Use storage bypass client to bypass RLS policies
     const client = supabaseStorage;
