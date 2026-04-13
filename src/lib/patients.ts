@@ -62,7 +62,13 @@ export async function getPatientById(
       .eq('patient_id', patientId)
       .single();
 
-    if (error) throw error;
+    if (error) {
+      // PGRST116 = no rows returned, which is normal when patient doesn't exist
+      if (error.code === 'PGRST116') {
+        return { success: true, patient: undefined };
+      }
+      throw error;
+    }
 
     return { success: true, patient: data };
   } catch (error: any) {
