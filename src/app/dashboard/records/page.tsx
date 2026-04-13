@@ -247,91 +247,95 @@ export default function RecordsPage() {
           Showing {reports.length} of {totalCount} reports
         </div>
 
-        {/* Records Table */}
+        {/* Records Table - Responsive */}
         {isLoading ? (
           <div className="flex items-center justify-center py-20">
             <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
           </div>
         ) : reports.length > 0 ? (
           <div className="overflow-hidden rounded-[24px] border border-slate-200 bg-white">
-            <table className="w-full">
-              <thead className="bg-slate-50">
-                <tr>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-700">
-                    Patient
-                  </th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-700">
-                    Test Type
-                  </th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-700">
-                    Date
-                  </th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-700">
-                    Report ID
-                  </th>
-                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-700">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {reports.map((report) => (
-                  <tr key={report.id} className="hover:bg-slate-50">
-                    <td className="px-6 py-4">
-                      <div>
-                        <p className="font-medium text-slate-900">
-                          {report.patient_name}
-                        </p>
-                        <p className="text-sm text-slate-500">
-                          ID: {report.patient_id}
-                        </p>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-1 text-xs font-medium text-blue-700">
-                        {getTemplateDisplayName(report.template_type)}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-2 text-sm text-slate-600">
-                        <Calendar className="h-4 w-4" />
-                        {formatDate(report.created_at)}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="font-mono text-sm text-slate-600">
-                        {report.id.slice(0, 8)}...
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <a
-                          href={`https://mjvjmqnhvbrocvuculck.supabase.co/storage/v1/object/public/reports/${report.pdf_path}`}
-                          download
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 transition hover:bg-slate-50"
-                        >
-                          <Download className="h-4 w-4" />
-                          PDF
-                        </a>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteReport(report.id)}
-                          disabled={deletingId === report.id}
-                          className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-sm text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                          {deletingId === report.id ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                          ) : (
-                            <Trash2 className="h-4 w-4" />
-                          )}
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="overflow-x-auto -mx-4 sm:mx-0">
+              <div className="min-w-[800px] px-4 sm:px-0">
+                <table className="w-full">
+                  <thead className="bg-slate-50">
+                    <tr>
+                      <th className="px-4 sm:px-6 py-3 sm:py-4 text-left text-xs sm:text-sm font-semibold text-slate-700 whitespace-nowrap">
+                        Patient
+                      </th>
+                      <th className="px-4 sm:px-6 py-3 sm:py-4 text-left text-xs sm:text-sm font-semibold text-slate-700 whitespace-nowrap">
+                        Test Type
+                      </th>
+                      <th className="px-4 sm:px-6 py-3 sm:py-4 text-left text-xs sm:text-sm font-semibold text-slate-700 whitespace-nowrap">
+                        Date
+                      </th>
+                      <th className="px-4 sm:px-6 py-3 sm:py-4 text-left text-xs sm:text-sm font-semibold text-slate-700 whitespace-nowrap hidden sm:table-cell">
+                        Report ID
+                      </th>
+                      <th className="px-4 sm:px-6 py-3 sm:py-4 text-right text-xs sm:text-sm font-semibold text-slate-700 whitespace-nowrap">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {reports.map((report) => (
+                      <tr key={report.id} className="hover:bg-slate-50">
+                        <td className="px-4 sm:px-6 py-3 sm:py-4">
+                          <div>
+                            <p className="font-medium text-slate-900 text-sm sm:text-base">
+                              {report.patient_name}
+                            </p>
+                            <p className="text-xs sm:text-sm text-slate-500">
+                              ID: {report.patient_id}
+                            </p>
+                          </div>
+                        </td>
+                        <td className="px-4 sm:px-6 py-3 sm:py-4">
+                          <span className="inline-flex items-center rounded-full bg-blue-100 px-2 py-0.5 sm:px-2.5 sm:py-1 text-xs font-medium text-blue-700">
+                            {getTemplateDisplayName(report.template_type)}
+                          </span>
+                        </td>
+                        <td className="px-4 sm:px-6 py-3 sm:py-4">
+                          <div className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm text-slate-600">
+                            <Calendar className="h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0" />
+                            <span className="whitespace-nowrap">{formatDate(report.created_at)}</span>
+                          </div>
+                        </td>
+                        <td className="px-4 sm:px-6 py-3 sm:py-4 hidden sm:table-cell">
+                          <span className="font-mono text-xs sm:text-sm text-slate-600">
+                            {report.id.slice(0, 8)}...
+                          </span>
+                        </td>
+                        <td className="px-4 sm:px-6 py-3 sm:py-4 text-right">
+                          <div className="flex items-center justify-end gap-1 sm:gap-2">
+                            <a
+                              href={`https://mjvjmqnhvbrocvuculck.supabase.co/storage/v1/object/public/reports/${report.pdf_path}`}
+                              download
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 sm:px-3 sm:py-1.5 text-xs sm:text-sm text-slate-700 transition hover:bg-slate-50 whitespace-nowrap"
+                            >
+                              <Download className="h-3 w-3 sm:h-4 sm:w-4" />
+                              <span className="hidden sm:inline">PDF</span>
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteReport(report.id)}
+                              disabled={deletingId === report.id}
+                              className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-2 py-1 sm:px-3 sm:py-1.5 text-xs sm:text-sm text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap"
+                            >
+                              {deletingId === report.id ? (
+                                <Loader2 className="h-3 w-3 sm:h-4 sm:w-4 animate-spin" />
+                              ) : (
+                                <Trash2 className="h-3 w-3 sm:h-4 sm:w-4" />
+                              )}
+                              <span className="hidden sm:inline">Delete</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
 
             {/* Pagination */}
             {totalPages > 1 && (
