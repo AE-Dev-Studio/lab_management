@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ReportStudio } from "@/components/report-studio";
 import { getTemplateById } from "@/lib/templates";
 import { useSetAtom, useAtomValue, useAtom } from "jotai";
-import { rowsAtom, patientAtom, studioStateAtom } from "@/lib/report-atoms";
+import { rowsAtom, patientAtom, studioStateAtom, columnsAtom } from "@/lib/report-atoms";
 import { buildRowId } from "@/lib/report-builder";
 import { pdf } from "@react-pdf/renderer";
 import { BloodTestReportPdf } from "@/lib/report-pdf";
@@ -25,6 +25,7 @@ interface ReportStudioEnhancedProps {
 
 export function ReportStudioEnhanced({ patientData, templateId }: ReportStudioEnhancedProps) {
   const setRows = useSetAtom(rowsAtom);
+  const [columns, setColumns] = useAtom(columnsAtom);
   const [patient, setPatient] = useAtom(patientAtom);
   const reportState = useAtomValue(studioStateAtom);
 
@@ -55,11 +56,17 @@ export function ReportStudioEnhanced({ patientData, templateId }: ReportStudioEn
         result: "",
         unit: row.unit,
         referenceRange: row.referenceRange,
-        flag: "Normal",
         method: row.method,
       }));
 
       setRows(templateRows);
+
+      // Hide method column for CBC template
+      if (template.hideColumns?.includes("method")) {
+        setColumns(columns.map(col => 
+          col.field === "method" ? { ...col, enabled: false } : col
+        ));
+      }
     }
 
     // Set patient data from modal

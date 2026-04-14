@@ -2,7 +2,7 @@ export const BLOOD_ROW_FIELDS = [
   { value: "parameter", label: "Test Name" },
   { value: "result", label: "Result" },
   { value: "unit", label: "Unit" },
-  { value: "referenceRange", label: "Bio. Ref. Interval" },
+  { value: "referenceRange", label: "Ref. Range" },
   { value: "flag", label: "Flag" },
   { value: "method", label: "Method" },
 ] as const;
@@ -48,7 +48,7 @@ export type ReportColumn = {
   id: string;
   label: string;
   field: BloodRowField;
-  width: number;
+  width: number; // in pixels
   align: CellAlignment;
   enabled: boolean;
 };
@@ -59,8 +59,9 @@ export type BloodTestRow = {
   result: string;
   unit: string;
   referenceRange: string;
-  flag: string;
   method: string;
+  // Computed flag - not user-editable
+  flag?: string;
 };
 
 export type SignatoryDetails = {
@@ -94,7 +95,6 @@ const baseRows: BloodTestRow[] = [
     result: "13.8",
     unit: "g/dL",
     referenceRange: "12.0 - 15.5",
-    flag: "Normal",
     method: "Photometry",
   },
   {
@@ -103,7 +103,6 @@ const baseRows: BloodTestRow[] = [
     result: "6.2",
     unit: "x10^3/uL",
     referenceRange: "4.0 - 11.0",
-    flag: "Normal",
     method: "Flow cytometry",
   },
   {
@@ -112,7 +111,6 @@ const baseRows: BloodTestRow[] = [
     result: "248",
     unit: "x10^3/uL",
     referenceRange: "150 - 450",
-    flag: "Normal",
     method: "Impedance",
   },
   {
@@ -121,7 +119,6 @@ const baseRows: BloodTestRow[] = [
     result: "118",
     unit: "mg/dL",
     referenceRange: "70 - 99",
-    flag: "High",
     method: "Hexokinase",
   },
   {
@@ -130,7 +127,6 @@ const baseRows: BloodTestRow[] = [
     result: "186",
     unit: "mg/dL",
     referenceRange: "< 200",
-    flag: "Normal",
     method: "Enzymatic",
   },
   {
@@ -139,7 +135,6 @@ const baseRows: BloodTestRow[] = [
     result: "24",
     unit: "ng/mL",
     referenceRange: "30 - 100",
-    flag: "Low",
     method: "CLIA",
   },
 ];
@@ -149,7 +144,7 @@ const baseColumns: ReportColumn[] = [
     id: "col-parameter",
     label: "Test Name",
     field: "parameter",
-    width: 26,
+    width: 180,
     align: "left",
     enabled: true,
   },
@@ -157,7 +152,7 @@ const baseColumns: ReportColumn[] = [
     id: "col-result",
     label: "Result",
     field: "result",
-    width: 14,
+    width: 100,
     align: "center",
     enabled: true,
   },
@@ -165,15 +160,15 @@ const baseColumns: ReportColumn[] = [
     id: "col-unit",
     label: "Unit",
     field: "unit",
-    width: 14,
+    width: 100,
     align: "center",
     enabled: true,
   },
   {
     id: "col-reference",
-    label: "Bio. Ref. Interval",
+    label: "Ref. Range",
     field: "referenceRange",
-    width: 24,
+    width: 140,
     align: "center",
     enabled: true,
   },
@@ -181,7 +176,7 @@ const baseColumns: ReportColumn[] = [
     id: "col-flag",
     label: "Flag",
     field: "flag",
-    width: 10,
+    width: 60,
     align: "center",
     enabled: true,
   },
@@ -189,7 +184,7 @@ const baseColumns: ReportColumn[] = [
     id: "col-method",
     label: "Method",
     field: "method",
-    width: 12,
+    width: 120,
     align: "center",
     enabled: true,
   },
@@ -242,8 +237,37 @@ export function getEnabledColumns(columns: ReportColumn[]) {
   return columns.filter((column) => column.enabled);
 }
 
-export function isFlagged(flag: string) {
-  return /high|low|critical|alert|abnormal/i.test(flag);
+export function computeFlag(result: string, referenceRange: string): "H" | "L" | "" {
+  const resultValue = parseFloat(result);
+  if (isNaN(resultValue) || !referenceRange) return "";
+
+  // Check for "< x" format (upper limit only)
+  const lessThanMatch = referenceRange.match(/^<\s*([\d.]+)/);
+  if (lessThanMatch) {
+    const max = parseFloat(lessThanMatch[1]);
+    if (resultValue >= max) return "H";
+    return "";
+  }
+
+  // Check for "> x" format (lower limit only)
+  const greaterThanMatch = referenceRange.match(/^>\s*([\d.]+)/);
+  if (greaterThanMatch) {
+    const min = parseFloat(greaterThanMatch[1]);
+    if (resultValue <= min) return "L";
+    return "";
+  }
+
+  // Check for "x - y" format (range)
+  const rangeMatch = referenceRange.match(/^([\d.]+)\s*-\s*([\d.]+)/);
+  if (rangeMatch) {
+    const min = parseFloat(rangeMatch[1]);
+    const max = parseFloat(rangeMatch[2]);
+    if (resultValue > max) return "H";
+    if (resultValue < min) return "L";
+    return "";
+  }
+
+  return "";
 }
 
 export function shouldPinSummaryToBottom(page: ReportPageChunk) {

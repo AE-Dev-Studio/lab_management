@@ -10,6 +10,8 @@ export interface ReportTemplate {
     referenceRange: string;
     method: string;
   }>;
+  // Columns to hide in report (e.g., ["method"])
+  hideColumns?: string[];
 }
 
 export const predefinedTemplates: ReportTemplate[] = [
@@ -19,6 +21,7 @@ export const predefinedTemplates: ReportTemplate[] = [
     description: "HbA1C test for diabetes monitoring and diagnosis using NSGP certified method",
     category: "Chemistry",
     testCount: 1,
+    hideColumns: ["method"],
     defaultRows: [
       { parameter: "Glycohemoglobin (HbA1C)", unit: "%", referenceRange: "< 5.7", method: "NGSP Certified (DCCT Assay)" },
     ],
@@ -29,6 +32,7 @@ export const predefinedTemplates: ReportTemplate[] = [
     description: "Full hematology panel including WBC, RBC, hemoglobin, platelets, and differential count",
     category: "Hematology",
     testCount: 15,
+    hideColumns: ["method"],
     defaultRows: [
       { parameter: "WBC", unit: "x10³/µL", referenceRange: "4.0 - 11.0", method: "Automated" },
       { parameter: "RBC", unit: "x10⁶/µL", referenceRange: "4.0 - 6.0", method: "Automated" },
@@ -52,6 +56,7 @@ export const predefinedTemplates: ReportTemplate[] = [
     description: "Coagulation studies including PT and APTT with patient and control values",
     category: "Hematology",
     testCount: 5,
+    hideColumns: ["method"],
     defaultRows: [
       { parameter: "PT (Patient)", unit: "Seconds", referenceRange: "11 - 14", method: "Optical" },
       { parameter: "PT (Control)", unit: "Seconds", referenceRange: "11 - 14", method: "Optical" },
@@ -66,6 +71,7 @@ export const predefinedTemplates: ReportTemplate[] = [
     description: "HIV screening test for p24 antigen and antibodies using ECLIA method",
     category: "Serology",
     testCount: 1,
+    hideColumns: ["method"],
     defaultRows: [
       { parameter: "Anti HIV", unit: "S/CO", referenceRange: "< 1.00", method: "ECLIA (Cobas 6000)" },
     ],
@@ -76,6 +82,7 @@ export const predefinedTemplates: ReportTemplate[] = [
     description: "Hepatitis B surface antigen detection for screening and diagnosis",
     category: "Serology",
     testCount: 1,
+    hideColumns: ["method"],
     defaultRows: [
       { parameter: "HBsAg", unit: "S/CO", referenceRange: "< 1.00", method: "ECLIA (Cobas 6000)" },
     ],
@@ -86,6 +93,7 @@ export const predefinedTemplates: ReportTemplate[] = [
     description: "Hepatitis C antibody screening using chemiluminescent immunoassay",
     category: "Serology",
     testCount: 1,
+    hideColumns: ["method"],
     defaultRows: [
       { parameter: "Anti HCV", unit: "S/CO", referenceRange: "< 1.00", method: "ECLIA (Cobas 6000)" },
     ],
@@ -96,6 +104,7 @@ export const predefinedTemplates: ReportTemplate[] = [
     description: "Comprehensive liver enzyme and protein assessment",
     category: "Biochemistry",
     testCount: 10,
+    hideColumns: ["method"],
     defaultRows: [
       { parameter: "Total Bilirubin", unit: "mg/dL", referenceRange: "0.1 - 1.2", method: "Diazo" },
       { parameter: "Direct Bilirubin", unit: "mg/dL", referenceRange: "0 - 0.3", method: "Diazo" },
@@ -115,6 +124,7 @@ export const predefinedTemplates: ReportTemplate[] = [
     description: "Renal function markers and electrolyte balance",
     category: "Biochemistry",
     testCount: 8,
+    hideColumns: ["method"],
     defaultRows: [
       { parameter: "Urea", unit: "mg/dL", referenceRange: "17 - 43", method: "Urease" },
       { parameter: "Creatinine", unit: "mg/dL", referenceRange: "0.6 - 1.2", method: "Jaffe" },
@@ -132,6 +142,7 @@ export const predefinedTemplates: ReportTemplate[] = [
     description: "Complete lipid panel for cardiovascular risk assessment",
     category: "Biochemistry",
     testCount: 6,
+    hideColumns: ["method"],
     defaultRows: [
       { parameter: "Total Cholesterol", unit: "mg/dL", referenceRange: "< 200", method: "Enzymatic" },
       { parameter: "Triglycerides", unit: "mg/dL", referenceRange: "< 150", method: "Enzymatic" },
@@ -147,6 +158,7 @@ export const predefinedTemplates: ReportTemplate[] = [
     description: "Complete thyroid hormone assessment panel",
     category: "Endocrinology",
     testCount: 5,
+    hideColumns: ["method"],
     defaultRows: [
       { parameter: "TSH", unit: "µIU/mL", referenceRange: "0.4 - 4.0", method: "CLIA" },
       { parameter: "Total T3", unit: "ng/dL", referenceRange: "80 - 200", method: "CLIA" },

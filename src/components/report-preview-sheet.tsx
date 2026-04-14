@@ -6,7 +6,7 @@ import Image from "next/image";
 import {
   buildReportPages,
   getEnabledColumns,
-  isFlagged,
+  computeFlag,
   shouldPinSummaryToBottom,
   type ReportBuilderState,
   type ReportPageChunk,
@@ -168,8 +168,6 @@ function ReportPreviewPage({
             title="Specimen Details"
             items={[
               ["Sample", report.patient.sampleType],
-              ["Collected", report.report.collectedAt],
-              ["Reported", report.report.reportedAt],
               ["Department", report.report.department],
             ]}
           />
@@ -180,7 +178,7 @@ function ReportPreviewPage({
             <div
               className="grid border-b border-slate-300"
               style={{
-                gridTemplateColumns: columns.map((column) => `minmax(0, ${column.width}fr)`).join(" "),
+                gridTemplateColumns: columns.map((column) => `${column.width}px`).join(" "),
                 backgroundColor: report.theme.primaryColor,
               }}
             >
@@ -202,24 +200,50 @@ function ReportPreviewPage({
                 </div>
               ) : null}
               {page.rows.map((row) => {
-                const alert = isFlagged(row.flag);
+                // Compute flag based on result vs reference range
+                const flagValue = computeFlag(row.result, row.referenceRange);
+                const isHigh = flagValue === "H";
+                const isLow = flagValue === "L";
 
                 return (
                   <div
                     key={row.id}
                     className="grid border-b border-slate-200 text-[12px] last:border-b-0"
                     style={{
-                      gridTemplateColumns: columns.map((column) => `minmax(0, ${column.width}fr)`).join(" "),
+                      gridTemplateColumns: columns.map((column) => `${column.width}px`).join(" "),
                     }}
                   >
                     {columns.map((column) => {
-                      const value = row[column.field];
-                      const emphasize = alert && (column.field === "result" || column.field === "flag");
+                      let value = row[column.field];
+                      
+                      // For flag column, show H/L only (not Normal)
+                      if (column.field === "flag") {
+                        value = flagValue;
+                      }
+                      
+                      // Determine styling
+                      let cellClass = "min-w-0 truncate whitespace-nowrap px-3 py-2.5 text-slate-700";
+                      
+                      // Result column styling
+                      if (column.field === "result") {
+                        if (isHigh) {
+                          cellClass = "min-w-0 truncate whitespace-nowrap px-3 py-2.5 font-bold text-red-600";
+                        } else if (isLow) {
+                          cellClass = "min-w-0 truncate whitespace-nowrap px-3 py-2.5 font-bold text-blue-600";
+                        }
+                      }
+                      
+                      // Flag column styling
+                      if (column.field === "flag" && flagValue) {
+                        cellClass = isHigh 
+                          ? "min-w-0 truncate whitespace-nowrap px-3 py-2.5 font-bold text-red-600" 
+                          : "min-w-0 truncate whitespace-nowrap px-3 py-2.5 font-bold text-blue-600";
+                      }
 
                       return (
                         <div
                           key={`${row.id}-${column.id}`}
-                          className={`min-w-0 truncate whitespace-nowrap px-3 py-2.5 ${emphasize ? "font-semibold text-red-700" : "text-slate-700"}`}
+                          className={cellClass}
                           style={{ textAlign: column.align }}
                         >
                           {value}
@@ -347,9 +371,10 @@ function PreviewSummaryPanel({ report }: { report: ReportBuilderState }) {
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0 flex-1">
           <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-            Remarks
+            Reviewed By
           </p>
-          <p className="mt-1 text-[11px] leading-5 text-slate-600">{report.signatory.remarks}</p>
+          <p className="mt-1 text-[11px] leading-5 text-slate-600">{report.signatory.reviewedBy}</p>
+          <p className="text-[10px] text-slate-500">{report.signatory.designation}</p>
         </div>
       </div>
     </div>

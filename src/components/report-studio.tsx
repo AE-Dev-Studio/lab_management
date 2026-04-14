@@ -156,7 +156,6 @@ export function ReportStudio() {
         result: "",
         unit: "",
         referenceRange: "",
-        flag: "Normal",
         method: "",
       },
     ]);
@@ -235,6 +234,7 @@ export function ReportStudio() {
                   </div>
                 </ControlCard>
 
+                {/*
                 <ControlCard
                   icon={<TableProperties className="h-5 w-5" />}
                   title="Report format"
@@ -304,32 +304,12 @@ export function ReportStudio() {
                             ]}
                             onChange={(value) => setColumns(columns.map((item) => (item.id === column.id ? { ...item, align: value as CellAlignment } : item)))}
                           />
-                          <label className="grid min-w-0 gap-2 text-sm font-medium text-slate-700">
-                            Width weight
-                            <input
-                              type="range"
-                              min={8}
-                              max={32}
-                              step={1}
-                              value={column.width}
-                              onChange={(event) => setColumns(columns.map((item) => (item.id === column.id ? { ...item, width: Number(event.target.value) } : item)))}
-                              className="w-full accent-blue-600"
-                            />
-                          </label>
-                          <label className="flex min-h-[52px] min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 md:col-span-2 xl:col-span-2">
-                            <input
-                              type="checkbox"
-                              checked={column.enabled}
-                              onChange={(event) => setColumns(columns.map((item) => (item.id === column.id ? { ...item, enabled: event.target.checked } : item)))}
-                              className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                            />
-                            Show this column in preview and PDF
-                          </label>
                         </div>
                       </div>
                     ))}
                   </div>
                 </ControlCard>
+                */}
 
                 <ControlCard
                   icon={<FlaskConical className="h-5 w-5" />}
@@ -391,17 +371,6 @@ export function ReportStudio() {
                           <TextField label={getRowFieldLabel("result")} value={row.result} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, result: value } : item)))} />
                           <TextField label={getRowFieldLabel("unit")} value={row.unit} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, unit: value } : item)))} />
                           <TextField label={getRowFieldLabel("referenceRange")} value={row.referenceRange} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, referenceRange: value } : item)))} />
-                          <SelectField
-                            label={getRowFieldLabel("flag")}
-                            value={row.flag}
-                            options={[
-                              { value: "Normal", label: "Normal" },
-                              { value: "High", label: "High" },
-                              { value: "Low", label: "Low" },
-                              { value: "Critical", label: "Critical" },
-                            ]}
-                            onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, flag: value } : item)))}
-                          />
                           <TextField label={getRowFieldLabel("method")} value={row.method} onChange={(value) => setRows(rows.map((item) => (item.id === row.id ? { ...item, method: value } : item)))} />
                         </div>
                       </div>
