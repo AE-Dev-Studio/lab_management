@@ -10,7 +10,7 @@ import {
 import {
   buildReportPages,
   getEnabledColumns,
-  isFlagged,
+  computeFlag,
   shouldPinSummaryToBottom,
   type ReportBuilderState,
   type ReportPageChunk,
@@ -206,6 +206,14 @@ const styles = StyleSheet.create({
   },
   alertCell: {
     color: "#b91c1c",
+    fontWeight: 700,
+  },
+  alertHigh: {
+    color: "#dc2626",
+    fontWeight: 700,
+  },
+  alertLow: {
+    color: "#2563eb",
     fontWeight: 700,
   },
   notesBox: {
@@ -422,14 +430,6 @@ function PdfPatientMeta({ report }: { report: ReportBuilderState }) {
           <Text style={styles.infoValue}>{report.patient.sampleType}</Text>
         </View>
         <View style={styles.infoLine}>
-          <Text style={styles.infoLabel}>Collected</Text>
-          <Text style={styles.infoValue}>{report.report.collectedAt}</Text>
-        </View>
-        <View style={styles.infoLine}>
-          <Text style={styles.infoLabel}>Reported</Text>
-          <Text style={styles.infoValue}>{report.report.reportedAt}</Text>
-        </View>
-        <View style={styles.infoLine}>
           <Text style={styles.infoLabel}>Department</Text>
           <Text style={styles.infoValue}>{report.report.department}</Text>
         </View>
@@ -456,9 +456,7 @@ function PdfTable({
             style={[
               styles.tableHeaderCell,
               {
-                flexGrow: column.width,
-                flexShrink: 0,
-                flexBasis: 0,
+                width: column.width,
                 textAlign: toTextAlign(column.align),
               },
             ]}
@@ -468,29 +466,48 @@ function PdfTable({
         ))}
       </View>
       {page.rows.map((row) => {
-        const rowFlagged = isFlagged(row.flag);
+        // Compute flag based on result vs reference range
+        const flagValue = computeFlag(row.result, row.referenceRange);
+        const isHigh = flagValue === "H";
+        const isLow = flagValue === "L";
+
         return (
           <View key={row.id} wrap={false} style={styles.tableRow}>
             {columns.map((column, index) => {
-              const value = row[column.field];
-              const alertStyle =
-                rowFlagged && (column.field === "result" || column.field === "flag")
-                  ? styles.alertCell
-                  : {};
+              let value: string = row[column.field] || "";
+              
+              // For flag column, show H/L only (not Normal)
+              if (column.field === "flag") {
+                value = flagValue;
+              }
+              
+              // Determine cell styling
+              let cellStyle: any = { ...styles.tableCell, width: column.width, textAlign: toTextAlign(column.align) };
+              
+              // Result column styling
+              if (column.field === "result") {
+                if (isHigh) {
+                  cellStyle = { ...cellStyle, ...styles.alertHigh };
+                } else if (isLow) {
+                  cellStyle = { ...cellStyle, ...styles.alertLow };
+                }
+              }
+              
+              // Flag column styling
+              if (column.field === "flag" && flagValue) {
+                cellStyle = isHigh 
+                  ? { ...cellStyle, ...styles.alertHigh }
+                  : { ...cellStyle, ...styles.alertLow };
+              }
 
               return (
                 <Text
                   key={`${row.id}-${column.id}`}
                   style={[
-                    styles.tableCell,
+                    cellStyle,
                     {
-                      flexGrow: column.width,
-                      flexShrink: 0,
-                      flexBasis: 0,
-                      textAlign: toTextAlign(column.align),
                       borderRightWidth: index === columns.length - 1 ? 0 : 1,
                     },
-                    alertStyle,
                   ]}
                 >
                   {value}
@@ -509,8 +526,9 @@ function PdfSummary({ report }: { report: ReportBuilderState }) {
     <View style={styles.notesBox}>
       <View style={styles.summaryRow}>
         <View style={styles.summaryNotes}>
-          <Text style={styles.sectionTitle}>Remarks</Text>
-          <Text style={styles.notesText}>{report.signatory.remarks}</Text>
+          <Text style={styles.sectionTitle}>Reviewed By</Text>
+          <Text style={styles.notesText}>{report.signatory.reviewedBy}</Text>
+          <Text style={styles.notesText}>{report.signatory.designation}</Text>
         </View>
       </View>
     </View>
